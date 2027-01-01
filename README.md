@@ -1,28 +1,51 @@
-# ACWE
-Active Contour Without Edges 
+# Active contours without edges (ACWE)
 
-# Description
-This is a simple implementation of the Active Contour Without Edges (ACWE) algorithm.
+[Version française](README.fr.md)
 
-ACWE is a method for segmentation of images, which is based on the morphological reconstruction of the contour of the image.
+A Python implementation of active contours without edges, after [Chan and Vese (2001)](https://doi.org/10.1109/83.902291).
+The method separates an object from its background: a curve bends until each side has as uniform a shade as possible.
 
-# Usage
-The algorithm is implemented in the `acwe` function.
-It takes as arguments:
-* `Img`: the input image
-* `phi0`: the initial contour
-* `max_Iter`: the maximum number of iterations
-* `lambda1`: the weight of the first term of the data fidelity term
-* `lambda2`: the weight of the second term of the data fidelity term
-* `epsilon`: the accuracy of the iterative algorithm
+**The published script does not run as is.** See [Known issues](#known-issues).
 
-To run the algorithm, you can use the `Active_Contour_Without_Edges` script with the `--path` option to specify the path to the `acwe` function and use default values for the other parameters.
+Image processing project, Sorbonne Université, spring 2021. Pair work: program and slides.
+The case study explains the method: [English](https://tferhat.com/me/en/projects/contours-actifs) · [French](https://tferhat.com/me/fr/projets/contours-actifs).
 
-As follow :
+## What the code does
+
+Everything is in `Active_Contour_Without_Edges.py`.
+
+1. `initialize` draws the starting circle as a level set function, `phi`: positive inside, negative outside.
+2. `acwe` computes the average shade on each side of the curve, then updates `phi` from the gap between each pixel and the two averages.
+3. `curvature_central` computes the curvature, used to keep the curve smooth.
+
+The slides show results on lab images. Those images are not in the repository.
+
+## Running it
+
+The script imports NumPy, Matplotlib, OpenCV, Pillow and SciPy. The last two are never used. No versions were recorded.
+
 ```bash
-python Active_Contour_Without_Edges.py --path "image_path"
+python Active_Contour_Without_Edges.py --image image.png --x_center 100 --y_center 100 --radius 50
 ```
 
-# References
-[1] (Chan, T. F., et L. A. Vese. « Active contours without edges ». IEEE Transactions on Image Processing, vol. 10, no 2, février 2001, p. 266‑77. DOI.org (Crossref), https://doi.org/10.1109/83.902291.
+This is the intended command. Today it stops with the first error below.
 
+## Known issues
+
+Tried on 1 January 2027 with Python 3.12, fixing one error at a time in a separate copy. The code here is unchanged.
+
+Three errors stop the script, in this order:
+
+| Line | Problem |
+|---|---|
+| 50 | A misplaced block of text causes an `IndentationError`. |
+| 173 | `img.size` is a single number with OpenCV. The height and width are in `img.shape`. |
+| 69 | `idx`, the list of pixels to update, is never defined, in any commit. |
+
+Other errors affect the result:
+
+- Lines 122 and 123: `fx`, `fy` and the input are the same array. The two gradients are mixed up, and `phi` is overwritten during the computation.
+- Line 186: `mu=0` turns off the length penalty, so nothing keeps the curve smooth.
+- Line 186: the values are fixed. The options `--time-step`, `--lambda1` and `--lambda2` have no effect.
+
+There is no sample image, no expected result and no test.
